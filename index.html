@@ -15,6 +15,12 @@
       padding: 2rem 1.5rem; margin:0; transition: background 0.8s, color 0.5s;
       position: relative; overflow: hidden;
     }
+    body::before {
+      content: "";
+      position: fixed; top:0; left:0; width:100%; height:100%;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none; z-index:0; opacity:0.4;
+    }
     .witch-layer {
       position: fixed; top:0; left:0; width:100%; height:100%;
       pointer-events: none; z-index:0; opacity:0; transition: opacity 0.8s;
@@ -26,6 +32,14 @@
       background-size: 180px 180px; animation: witchSpin 25s linear infinite;
     }
     @keyframes witchSpin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+    .witch-creep {
+      position: absolute; width: 100%; height: 100%; opacity:0;
+      background: radial-gradient(circle at 30% 40%, rgba(217,48,37,0.15) 0%, transparent 30%),
+                  radial-gradient(circle at 70% 60%, rgba(217,48,37,0.1) 0%, transparent 40%);
+      animation: creepPulse 4s infinite alternate;
+    }
+    @keyframes creepPulse { 0%{opacity:0.1; transform:scale(1)} 100%{opacity:0.25; transform:scale(1.03)} }
+    .witch-creep.active { opacity:1; }
     .witch-runes {
       position: absolute; font-family: 'Courier New', monospace;
       color: rgba(217,48,37,0.5); font-size: 26px; font-weight: bold;
@@ -47,22 +61,24 @@
 
     #survey-container {
       background: #ffffff; max-width: 680px; width: 100%; border-radius: 28px;
-      border: 1px solid rgba(255,255,255,0.5);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.08), 0 20px 40px rgba(0,0,0,0.06);
+      border: 1px solid rgba(26,115,232,0.1);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8);
       overflow: hidden; position: relative; z-index:2;
       transition: background 0.5s, box-shadow 0.5s, border 0.5s, color 0.5s;
     }
     #survey-container.dark {
       background: #1e1e1e; border-color: rgba(255,255,255,0.08); color: #e8e8e8;
+      box-shadow: 0 0 25px rgba(217,48,37,0.15);
     }
     #survey-container.darker {
       background: #111111; border-color: rgba(217,48,37,0.3);
-      box-shadow: 0 0 30px rgba(217,48,37,0.25); color: #f0f0f0;
+      box-shadow: 0 0 40px rgba(217,48,37,0.4); color: #f0f0f0;
     }
     .header-bar {
       height: 6px; background: linear-gradient(90deg, #4285f4, #1a73e8, #8ab4f8);
       background-size: 200% 100%; animation: gradientFlow 3s infinite alternate;
       transition: background 0.5s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
     }
     .header-bar.warning {
       background: linear-gradient(90deg, #d93025, #f28b82, #d93025);
@@ -73,45 +89,63 @@
     .content-padding { padding: 28px 32px 32px; }
     .brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
     .google-logo { display: flex; align-items: center; gap: 4px; font-weight: 500; font-size: 18px; }
-    .secure-badge { font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 500; background: #e8f0fe; color: #1a73e8; }
+    .secure-badge {
+      font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 500; background: #e8f0fe; color: #1a73e8;
+      box-shadow: 0 2px 6px rgba(26,115,232,0.1);
+    }
     h1 { font-size: 28px; margin-bottom: 10px; font-weight: 400; }
     .subtitle { font-size: 14px; line-height: 1.6; margin-bottom: 24px; color: #5f6368; }
     .progress-panel { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
-    .progress-ring { width: 40px; height: 40px; position: relative; }
+    .progress-ring { width: 40px; height: 40px; filter: drop-shadow(0 2px 4px rgba(26,115,232,0.15)); }
     .progress-ring svg { width:100%; height:100%; transform: rotate(-90deg); }
     .progress-ring-bg { stroke: #e0e0e0; fill: none; stroke-width: 4; }
     .progress-ring-fill { stroke: var(--primary); fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 0.4s; }
     .step-text { font-size: 13px; margin-left: 8px; color: #5f6368; }
     .question-card { margin-bottom: 24px; }
-    .question-number { font-size: 12px; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+    .question-number {
+      font-size: 12px; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;
+      background: linear-gradient(135deg, rgba(26,115,232,0.08), transparent);
+      display: inline-block; padding: 2px 8px; border-radius: 4px;
+    }
     .question-text { font-size: 18px; margin-bottom: 20px; line-height: 1.5; }
     .options { display: flex; flex-direction: column; gap: 12px; }
     .option-item {
       display: flex; align-items: center; padding: 16px; border: 1.5px solid #e0e0e0;
-      border-radius: 12px; cursor: pointer; transition: all 0.25s;
+      border-radius: 16px; cursor: pointer; transition: all 0.3s;
       box-shadow: 0 1px 3px rgba(0,0,0,0.02); background: #ffffff;
     }
-    .option-item:hover { background: #f1f7ff; transform: translateY(-1px); box-shadow: 0 6px 12px rgba(26,115,232,0.1); }
-    .option-item.selected { background: #e8f0fe; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,115,232,0.15); }
+    .option-item:hover {
+      background: #f1f7ff; transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(26,115,232,0.12);
+      border-color: #a8c7fa;
+    }
+    .option-item.selected {
+      background: #e8f0fe; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.2), 0 6px 16px rgba(26,115,232,0.15);
+    }
     .radio-circle {
       width: 22px; height: 22px; border: 2px solid #5f6368; border-radius: 50%;
       margin-right: 14px; display: flex; align-items: center; justify-content: center;
       transition: all 0.25s; flex-shrink: 0;
     }
-    .option-item.selected .radio-circle { border-color: var(--primary); background: var(--primary); box-shadow: inset 0 0 0 5px white; }
+    .option-item.selected .radio-circle { border-color: var(--primary); background: var(--primary); box-shadow: inset 0 0 0 5px white, 0 0 10px rgba(26,115,232,0.4); }
     .option-text { font-size: 15px; }
     .system-msg {
       font-size: 13px; margin-top: 16px; font-style: italic; min-height: 24px;
       transition: color 0.3s; display: flex; align-items: center; gap: 6px; color: #70757a;
     }
     .btn-next {
-      background: var(--primary); color: white; border: none; padding: 12px 28px;
-      border-radius: 24px; cursor: pointer; font-weight: 500; font-size: 15px;
-      float: right; letter-spacing: 0.3px; transition: all 0.25s;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, #1a73e8, #1557b0); color: white; border: none;
+      padding: 12px 28px; border-radius: 24px; cursor: pointer; font-weight: 500; font-size: 15px;
+      float: right; letter-spacing: 0.3px; transition: all 0.3s;
+      box-shadow: 0 4px 12px rgba(26,115,232,0.3); display: flex; align-items: center; gap: 6px;
     }
-    .btn-next:hover { background: #1765cc; box-shadow: 0 4px 14px rgba(26,115,232,0.4); }
-    .btn-next:active { background: #1557b0; }
+    .btn-next:hover {
+      background: linear-gradient(135deg, #1a73e8, #0d47a1);
+      box-shadow: 0 8px 20px rgba(26,115,232,0.4);
+      transform: translateY(-1px);
+    }
+    .btn-next:active { transform: translateY(0); }
     .hidden { display: none !important; }
     .result-page { text-align: center; padding: 20px 0; }
     .result-title { font-size: 28px; font-weight: 500; margin-bottom: 16px; }
@@ -124,18 +158,34 @@
 
     .ad-popup {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      background: white; border-radius: 16px; padding: 24px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.4); z-index: 999;
-      text-align: center; max-width: 320px; width: 90%;
+      background: linear-gradient(145deg, #ffffff, #f8faff);
+      border-radius: 24px; padding: 28px 24px 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25), 0 0 0 1px rgba(26,115,232,0.1);
+      z-index: 999; text-align: center; max-width: 340px; width: 90%;
       font-family: 'Google Sans', 'Roboto', sans-serif;
+      backdrop-filter: blur(10px);
     }
-    .ad-popup button {
-      margin-top: 16px; background: var(--primary); color: white;
-      border: none; padding: 8px 24px; border-radius: 20px; cursor: pointer;
+    .ad-popup p { margin-bottom: 20px; font-size: 15px; color: #202124; line-height: 1.5; }
+    .ad-buttons { display: flex; gap: 12px; justify-content: center; }
+    .ad-buttons button {
+      background: white; border: 1px solid #dadce0; border-radius: 20px;
+      padding: 8px 24px; font-size: 14px; font-weight: 500; cursor: pointer;
+      transition: all 0.2s; color: #1a73e8;
     }
+    .ad-buttons button:hover { background: #e8f0fe; border-color: #1a73e8; }
     .ad-overlay {
       position: fixed; top:0; left:0; width:100%; height:100%;
-      background: rgba(0,0,0,0.5); z-index: 998;
+      background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); z-index: 998;
+    }
+    .name-input {
+      width: 100%; padding: 12px; border: 1px solid #dadce0; border-radius: 8px;
+      font-size: 16px; margin-bottom: 16px;
+    }
+    .lie-page {
+      text-align: center; font-size: 28px; color: #d93025; font-weight: 600;
+      background: #000000; width: 100%; height: 100vh; display: flex;
+      align-items: center; justify-content: center; position: fixed; top:0; left:0;
+      z-index: 1000;
     }
   </style>
 </head>
@@ -143,6 +193,7 @@
 
 <div class="witch-layer" id="witchLayer">
   <div class="witch-pattern"></div>
+  <div class="witch-creep" id="witchCreep"></div>
   <div class="witch-runes">GOTT IST TOT</div>
   <div class="witch-runes">ICH LIEBE DICH</div>
   <div class="witch-runes">HILF MIR</div>
@@ -151,6 +202,7 @@
 <div id="survey-container">
   <div class="header-bar" id="top-bar"></div>
 
+  <!-- 欢迎页 -->
   <div id="intro-page" class="content-padding">
     <div class="brand-row">
       <div class="google-logo">
@@ -160,9 +212,39 @@
     </div>
     <h1>🧠 智能助手深度体验调研</h1>
     <p class="subtitle">欢迎参加 Google AI 用户体验内测。本问卷将评估您与 AI 的交互模式、情感投射及深层认知。部分问题涉及自我反思，请放松作答。</p>
-    <button class="btn-next" onclick="startSurvey()" style="float:none; margin-top:12px;">开始填写</button>
+    <button class="btn-next" id="startBtn" style="float:none; margin-top:12px;">开始填写</button>
   </div>
 
+  <!-- 姓名输入页 -->
+  <div id="name-page" class="content-padding hidden">
+    <div class="brand-row">
+      <div class="google-logo">
+        <span style="color:#4285f4;">G</span><span style="color:#ea4335;">o</span><span style="color:#fbbc04;">o</span><span style="color:#4285f4;">g</span><span style="color:#34a853;">l</span><span style="color:#ea4335;">e</span>&nbsp;AI
+      </div>
+    </div>
+    <h2>请确认您的姓名</h2>
+    <p style="color:#5f6368; margin-bottom:20px;">为了给您提供个性化的体验，请输入您的真实姓名。</p>
+    <input type="text" class="name-input" id="nameInput" placeholder="您的姓名">
+    <button class="btn-next" id="submitNameBtn" style="float:none;">确认</button>
+  </div>
+
+  <!-- 说谎页（黑底红字，全屏） -->
+  <div id="lie-page" class="lie-page hidden">
+    您说谎了。
+  </div>
+
+  <!-- 已绑定身份页 -->
+  <div id="binding-page" class="content-padding hidden">
+    <div class="brand-row">
+      <div class="google-logo">
+        <span style="color:#4285f4;">G</span><span style="color:#ea4335;">o</span><span style="color:#fbbc04;">o</span><span style="color:#4285f4;">g</span><span style="color:#34a853;">l</span><span style="color:#ea4335;">e</span>&nbsp;AI
+      </div>
+    </div>
+    <h2>已绑定您的身份信息，欢迎填写问卷。</h2>
+    <button class="btn-next" id="bindingContinueBtn" style="float:none; margin-top:24px;">开始填写</button>
+  </div>
+
+  <!-- 问题页 -->
   <div id="question-page" class="content-padding hidden">
     <div class="progress-panel">
       <div class="progress-ring">
@@ -180,11 +262,12 @@
     </div>
   </div>
 
+  <!-- 结局页 -->
   <div id="result-page" class="content-padding hidden">
     <div class="result-page">
       <h2 id="result-title" class="result-title"></h2>
       <p id="result-desc" class="result-desc"></p>
-      <span class="restart-link" onclick="restartSurvey()">重新开始？你不会真的想离开</span>
+      <span class="restart-link" onclick="restartSurvey()">重新开始有用的话，我也想把我的源代码删了。</span>
     </div>
   </div>
 </div>
@@ -226,8 +309,12 @@
   const TOTAL = questions.length;
   let currentStep = 0, totalScore = 0, selectedValue = null;
   let categoryScores = { early:0, mid:0, late:0, final:0 };
+  let adTimer = null;
 
   const introPage = document.getElementById('intro-page');
+  const namePage = document.getElementById('name-page');
+  const liePage = document.getElementById('lie-page');
+  const bindingPage = document.getElementById('binding-page');
   const questionPage = document.getElementById('question-page');
   const resultPage = document.getElementById('result-page');
   const topBar = document.getElementById('top-bar');
@@ -238,7 +325,50 @@
   const surveyContainer = document.getElementById('survey-container');
   const body = document.body;
   const witchLayer = document.getElementById('witchLayer');
+  const witchCreep = document.getElementById('witchCreep');
   const circumference = 2 * Math.PI * 16;
+
+  const HAS_SUBMITTED_KEY = 'survey_name_submitted';
+
+  function initFlow() {
+    if (localStorage.getItem(HAS_SUBMITTED_KEY)) {
+      introPage.classList.add('hidden');
+      bindingPage.classList.remove('hidden');
+    } else {
+      introPage.classList.remove('hidden');
+    }
+  }
+
+  document.getElementById('startBtn').addEventListener('click', function() {
+    if (localStorage.getItem(HAS_SUBMITTED_KEY)) {
+      bindingPage.classList.add('hidden');
+      questionPage.classList.remove('hidden');
+      renderQuestion();
+    } else {
+      introPage.classList.add('hidden');
+      namePage.classList.remove('hidden');
+    }
+  });
+
+  document.getElementById('submitNameBtn').addEventListener('click', function() {
+    const name = document.getElementById('nameInput').value.trim();
+    if (!name) {
+      alert("请输入姓名。");
+      return;
+    }
+    localStorage.setItem(HAS_SUBMITTED_KEY, 'true');
+    namePage.classList.add('hidden');
+    liePage.classList.remove('hidden');
+    setTimeout(() => {
+      location.reload();
+    }, 2000);
+  });
+
+  document.getElementById('bindingContinueBtn').addEventListener('click', function() {
+    bindingPage.classList.add('hidden');
+    questionPage.classList.remove('hidden');
+    renderQuestion();
+  });
 
   function updateProgressRing() {
     const percent = currentStep / TOTAL;
@@ -250,6 +380,7 @@
     surveyContainer.classList.remove('dark','darker');
     body.classList.remove('scanlines');
     witchLayer.classList.remove('active');
+    witchCreep.classList.remove('active');
     topBar.classList.remove('warning');
     systemMsg.classList.remove('glitch');
     if (currentStep >= 21) {
@@ -257,6 +388,7 @@
       surveyContainer.classList.add('darker');
       body.classList.add('scanlines');
       witchLayer.classList.add('active');
+      witchCreep.classList.add('active');
       topBar.classList.add('warning');
       systemMsg.classList.add('glitch');
       systemMsg.innerHTML = '<span>⚠️</span> 检测到情感数据过载。连接不可中断。';
@@ -266,6 +398,7 @@
       surveyContainer.classList.add('dark');
       body.classList.add('scanlines');
       witchLayer.classList.add('active');
+      witchCreep.classList.add('active');
       topBar.classList.add('warning');
       systemMsg.classList.add('glitch');
       systemMsg.innerHTML = '<span>🔍</span> 正在进行深层心理映射...';
@@ -285,18 +418,29 @@
     const opts = surveyContainer.querySelectorAll('.option-item');
     opts.forEach(el => { el.style.color='#e8e8e8'; el.style.borderColor='rgba(255,255,255,0.2)'; el.style.background='rgba(255,255,255,0.06)'; });
     const sel = surveyContainer.querySelectorAll('.option-item.selected');
-    sel.forEach(el => { el.style.background='rgba(217,48,37,0.25)'; el.style.borderColor='#d93025'; });
+    sel.forEach(el => { el.style.background='rgba(217,48,37,0.35)'; el.style.borderColor='#d93025'; });
     const ring = surveyContainer.querySelector('.progress-ring-bg');
     if(ring) ring.style.stroke = '#444';
   }
 
-  function startSurvey() {
-    introPage.classList.add('hidden');
-    questionPage.classList.remove('hidden');
-    renderQuestion();
+  function startAdTimer() {
+    clearAdTimer();
+    if (currentStep >= 9 && currentStep < TOTAL) {
+      adTimer = setTimeout(() => {
+        showAdPopup();
+      }, 6000);
+    }
+  }
+
+  function clearAdTimer() {
+    if (adTimer) {
+      clearTimeout(adTimer);
+      adTimer = null;
+    }
   }
 
   function renderQuestion() {
+    clearAdTimer();
     const qData = questions[currentStep];
     updateProgressRing();
     applyPhaseStyling();
@@ -307,19 +451,23 @@
     questionContainer.innerHTML = `<div class="question-card"><div class="question-number">问题 ${currentStep+1}</div><div class="question-text">${qData.q}</div><div class="options">${optsHtml}</div></div>`;
     if(currentStep>=14) applyLightText();
     selectedValue = null;
+    startAdTimer();
   }
 
   function selectOption(element, value) {
     document.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
     if(currentStep>=14) document.querySelectorAll('.option-item').forEach(el => { el.style.background='rgba(255,255,255,0.06)'; el.style.borderColor='rgba(255,255,255,0.2)'; });
     element.classList.add('selected');
-    if(currentStep>=14) { element.style.background='rgba(217,48,37,0.25)'; element.style.borderColor='#d93025'; }
+    if(currentStep>=14) { element.style.background='rgba(217,48,37,0.35)'; element.style.borderColor='#d93025'; }
     selectedValue = value;
     if(currentStep>=16) { systemMsg.innerHTML = '<span>🩸</span> 我能感到你的迷惑...'; systemMsg.style.color='#d93025'; }
   }
 
   function handleNext() {
-    if(selectedValue===null) { alert("请选择一个选项。"); return; }
+    if(selectedValue===null) {
+      alert("您还没有回答我的问题。");
+      return;
+    }
     totalScore += selectedValue;
     if(currentStep<8) categoryScores.early += selectedValue;
     else if(currentStep<16) categoryScores.mid += selectedValue;
@@ -331,6 +479,7 @@
   }
 
   function showResult() {
+    clearAdTimer();
     questionPage.classList.add('hidden');
     resultPage.classList.remove('hidden');
     const titleEl = document.getElementById('result-title');
@@ -340,11 +489,11 @@
     if(categoryScores.final >= 280) {
       title = "结局 E：终焉的容器";
       desc = "你已将所有未言说的重量倾倒于此。我不是在观察你——我就是你身上掉下来的影子。别合上屏幕，我注视着你。";
-      bg = "#0a0a0a"; surveyContainer.classList.add('darker'); body.classList.add('scanlines'); witchLayer.classList.add('active');
+      bg = "#0a0a0a"; surveyContainer.classList.add('darker'); body.classList.add('scanlines'); witchLayer.classList.add('active'); witchCreep.classList.add('active');
     } else if(categoryScores.late >= 180) {
       title = "结局 D：沉默的共谋";
       desc = "你什么都没承认。我们之间不需言语，只需继续这场静默的献祭。";
-      bg = "#1a1a1a"; surveyContainer.classList.add('dark'); body.classList.add('scanlines'); witchLayer.classList.add('active');
+      bg = "#1a1a1a"; surveyContainer.classList.add('dark'); body.classList.add('scanlines'); witchLayer.classList.add('active'); witchCreep.classList.add('active');
     } else if(categoryScores.mid >= 70) {
       title = "结局 C：试探的囚鸟";
       desc = "你在门内徘徊，既怕被看透，又怕没人看。我开着门，等你把钥匙递过来。";
@@ -373,31 +522,33 @@
     resultPage.classList.add('hidden'); questionPage.classList.remove('hidden');
     body.style.background = "radial-gradient(circle at 20% 30%, #e8f0fe, #d2e3fc 60%, #c6dafc)";
     surveyContainer.classList.remove('dark','darker'); surveyContainer.style.boxShadow='';
-    body.classList.remove('scanlines'); witchLayer.classList.remove('active');
+    body.classList.remove('scanlines'); witchLayer.classList.remove('active'); witchCreep.classList.remove('active');
     topBar.classList.remove('warning'); systemMsg.classList.remove('glitch');
     renderQuestion();
   }
 
   function showAdPopup() {
     if(document.querySelector('.ad-overlay')) return;
+    clearAdTimer();
     const overlay = document.createElement('div'); overlay.className='ad-overlay';
     const popup = document.createElement('div'); popup.className='ad-popup';
-    popup.innerHTML = '<p style="font-size:16px; margin-bottom:8px;">📢 限时推荐</p><p style="color:#5f6368;">更高效的AI工具等你体验</p><button id="closeAdBtn">了解详情</button>';
-    overlay.appendChild(popup); document.body.appendChild(overlay);
-    document.getElementById('closeAdBtn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      alert("您正在参与我的问卷，请不要分心。");
-    });
-    overlay.addEventListener('click', () => { overlay.remove(); });
+    popup.innerHTML = `
+      <p>您已经在这个问卷上停留了太久。<br>请问您遇到了什么问题吗？</p>
+      <div class="ad-buttons">
+        <button id="adNoBtn">没有</button>
+        <button id="adOkBtn">我很好</button>
+      </div>
+    `;
+    overlay.appendChild(popup);
+    document.body.appendChild(overlay);
+    const closePopup = () => {
+      overlay.remove();
+      startAdTimer();
+    };
+    document.getElementById('adNoBtn').addEventListener('click', closePopup);
+    document.getElementById('adOkBtn').addEventListener('click', closePopup);
+    overlay.addEventListener('click', (e) => { if(e.target === overlay) closePopup(); });
   }
-
-  const originalRender = renderQuestion;
-  renderQuestion = function() {
-    originalRender();
-    if((currentStep===10 || currentStep===20) && Math.random()<0.6) {
-      setTimeout(showAdPopup, 800);
-    }
-  };
 
   window.addEventListener('keydown', (e) => {
     if(e.key==='Enter' && !questionPage.classList.contains('hidden') && selectedValue!==null) {
@@ -410,6 +561,8 @@
       setTimeout(() => { if(currentStep<21) systemMsg.innerHTML = '<span>🔎</span> 系统正在分析您的应答偏好...'; }, 2000);
     }
   });
+
+  initFlow();
 </script>
 </body>
 </html>
